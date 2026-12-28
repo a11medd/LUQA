@@ -41,7 +41,7 @@ function relLuminance(hex: string): number {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-describe('NASJ Classic Editorial Color & Contrast Engine', () => {
+describe('LUQA Classic Editorial Color & Contrast Engine', () => {
   it('keeps hero main & secondary typography high-contrast (>=0.84 lum) over sky photos for all brand & preset themes', () => {
     const themes = ['#182437', '#2D3A2E', '#C45116', '#8B1E32', '#7A5C38', '#4A2C5A'];
     for (const primary of themes) {
@@ -130,8 +130,8 @@ describe('Cloud Short-Link Slug Generator', () => {
     const slug = buildShortSlug('Karim & Nour!!', 'INV-AB4821');
     expect(slug).toBe('karim-nour-4821');
     expect(slug).toMatch(/^[a-z0-9-]+$/);
-    expect(buildShareableShortUrl('https://nasj-seven.vercel.app', slug)).toBe(
-      'https://nasj-seven.vercel.app/i/karim-nour-4821',
+    expect(buildShareableShortUrl('https://luqa.vercel.app', slug)).toBe(
+      'https://luqa.vercel.app/i/karim-nour-4821',
     );
     expect(buildShareableShortUrl('http://localhost:5174', slug)).toBe(
       'http://localhost:5174/?i=karim-nour-4821',

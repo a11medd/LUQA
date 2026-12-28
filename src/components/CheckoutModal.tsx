@@ -61,7 +61,7 @@ async function compressReceiptImage(file: File): Promise<File> {
 }
 
 /**
- * Brand-Matched Direct-Transfer Checkout Modal for NASJ (InstaPay & E-Wallet):
+ * Brand-Matched Direct-Transfer Checkout Modal for LUQA (InstaPay & E-Wallet):
  * Every primary surface, badge, logo, transfer button, copy accent, and submit CTA inside this modal
  * matches the EXACT color & logo of the outer payment button (`PAYMENT_BRANDS[method]`).
  */
@@ -368,7 +368,21 @@ export function CheckoutModal({
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => setReceiptFileObj(e.target.files?.[0] || null)}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+                  if (file && file.size > 5 * 1024 * 1024) {
+                    setReceiptFileObj(null);
+                    setError('حجم صورة الإيصال يجب ألا يتجاوز 5MB.');
+                    return;
+                  }
+                  if (file && !file.type.startsWith('image/')) {
+                    setReceiptFileObj(null);
+                    setError('يرجى رفع صورة إيصال بصيغة PNG أو JPG أو WEBP.');
+                    return;
+                  }
+                  setError('');
+                  setReceiptFileObj(file);
+                }}
               />
             </label>
 

@@ -8,7 +8,7 @@ import {
   type OccasionId,
   type PlanTier,
 } from '../liveConfig';
-import { STUDIO_LANGUAGES, useStudioLang, type StudioLangCode } from '../studioI18n';
+import { useStudioLang } from '../studioI18n';
 import { BrandLogo } from './BrandLogo';
 import { WhatsAppSupportButton } from './WhatsAppSupportButton';
 import { preloadEnvelopeAssets } from './Envelope';
@@ -17,12 +17,12 @@ import { rotateOrderIdIfPaid } from '../lib/paymentGate';
 import {
   IPhoneMockup,
   NasjButton,
-  SlidingPillGroup,
 } from './ui/NasjPrimitives';
 
 interface StartScreenProps {
   onStartStudio: (plan: PlanTier) => void;
   onPreviewTemplate: (plan: PlanTier) => void;
+  onOpenAccount: (mode: 'login' | 'signup') => void;
 }
 
 const OCCASION_FILTERS: Array<'all' | OccasionId> = [
@@ -37,16 +37,16 @@ const OCCASION_FILTERS: Array<'all' | OccasionId> = [
 ];
 
 /**
- * NASJ (نَسج.) Editorial Template Gallery & Plan Comparison:
+ * LUQA (لُقى) Editorial Template Gallery & Plan Comparison:
  * - Warm orange (#C45116) brand accents paired with classic editorial navy (#182437) & ivory (#F8F4EC)
  * - Sliding orange pill navigation across occasion categories
  * - Selected template card turns directly into an orange "تعديل الدعوة" action (zero duplicate status buttons)
  * - Single unified Fixed Bottom Launch Dock on BOTH Desktop & Mobile
  */
-export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenProps) {
+export function StartScreen({ onStartStudio, onPreviewTemplate, onOpenAccount }: StartScreenProps) {
   const { setConfig } = useLiveConfig();
   const { switchLang } = useLang();
-  const { studioLang, setStudioLang, studioDir, st } = useStudioLang();
+  const { studioLang, studioDir, st } = useStudioLang();
   const isAr = studioLang === 'ar';
 
   const [selectedTplId, setSelectedTplId] = useState<string | null>(null);
@@ -129,16 +129,24 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
     onStartStudio(selectedPlan);
   };
 
+  const choosePlanAndContinue = (plan: PlanTier) => {
+    setSelectedPlan(plan);
+    if (!selectedTpl) {
+      scrollToTemplateSection();
+      return;
+    }
+    rotateOrderIdIfPaid();
+    applyTemplateToConfig(selectedTpl, plan);
+    onStartStudio(plan);
+  };
+
   const previewTemplateLive = (tplToUse: TemplateDemo) => {
+    // Preview is always available; use the selected plan or a complete VIP demo when none is chosen.
     const previewPlan: PlanTier = selectedPlan || 'vip';
     setSelectedTplId(tplToUse.id);
     applyTemplateToConfig(tplToUse, previewPlan);
     onPreviewTemplate(previewPlan);
   };
-
-  const selectedPkg = selectedPlan ? PRICING_PACKAGES.find((p) => p.id === selectedPlan) || null : null;
-  const selectedPkgName =
-    selectedPlan === 'vip' ? st.pkgVipName : selectedPlan === 'basic' ? st.pkgBasicName : null;
 
   const togglePlanDetails = (planId: PlanTier, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -174,6 +182,7 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
         color: '#182437',
       }}
     >
+      <WhatsAppSupportButton />
       {/* Calm Editorial Masthead */}
       <header
         className="sticky top-0 z-40 backdrop-blur-md"
@@ -182,97 +191,40 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
           borderBottom: '1px solid #D9C7B0',
         }}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-12 sm:min-h-16 py-1.5 sm:py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-1">
-          <div className="justify-self-start">
-            <BrandLogo
-              size="md"
-              tone="dark"
-              title={st.homeBtnLabel}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            />
-          </div>
-
-          <h1
-            className="col-span-2 sm:col-span-1 order-3 sm:order-2 text-center text-lg sm:text-2xl font-bold leading-snug"
-            style={{
-              color: '#182437',
-              fontFamily: isAr ? "'Amiri', Georgia, serif" : "'Cormorant Garamond', 'Playfair Display', Georgia, serif",
-            }}
-          >
-            {isAr ? (
-              <>
-                صمّم لحظتك مع{' '}
-                <span className="inline-flex items-baseline">
-                  <span
-                    style={{
-                      fontFamily: "'Aref Ruqaa', serif",
-                      color: '#182437',
-                      fontSize: '1.14em',
-                    }}
-                  >
-                    نَسج
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ms-0.5 mb-0.5"
-                    style={{ background: 'linear-gradient(135deg, #F28C45 0%, #C45116 100%)' }}
-                  />
-                </span>
-              </>
-            ) : (
-              <>
-                {st.startHeroTitle}
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ms-1 mb-0.5"
-                  style={{ background: 'linear-gradient(135deg, #F28C45 0%, #C45116 100%)' }}
-                />
-              </>
-            )}
-          </h1>
-
-          <div className="order-2 sm:order-3 justify-self-end">
-            <select
-              aria-label={st.siteLangLabel}
-              value={studioLang}
-              onChange={(e) => setStudioLang(e.target.value as StudioLangCode)}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45116]/40 transition"
-              style={{
-                backgroundColor: '#FFFDF9',
-                border: '1px solid #D9C7B0',
-                color: '#182437',
-              }}
-            >
-              {STUDIO_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
+        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 min-h-16 py-2.5 flex items-center justify-between gap-3">
+          <BrandLogo size="md" tone="dark" title={st.homeBtnLabel} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+          <div className="flex items-center gap-2">
+          <details className="relative">
+            <summary className="list-none cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#D9C7B0] bg-[#FFFDF9] px-3 py-2 text-sm font-semibold text-[#182437]">
+              <svg aria-hidden="true" className="h-4 w-4 text-[#C45116]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>
+              تصميماتنا
+            </summary>
+            <div className="absolute start-0 top-full z-50 mt-2 grid min-w-52 gap-1 rounded-2xl border border-[#D9C7B0] bg-[#FFFDF9] p-2 shadow-xl">
+              {occasionItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={(e) => {
+                    setOccasionFilter(item.id);
+                    const menu = e.currentTarget.closest('details');
+                    if (menu) menu.open = false;
+                    document.getElementById('step1-templates')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`rounded-xl px-3 py-2 text-start text-sm ${occasionFilter === item.id ? 'bg-[#C45116] text-white' : 'hover:bg-[#F2E7DA]'}`}
+                >
+                  {item.label}
+                </button>
               ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Sticky Navy -> Orange Occasion Categories Pill Bar with Smooth Mobile Scroll Fade */}
-        <div
-          style={{
-            borderTop: '1px solid rgba(217, 199, 176, 0.55)',
-            backgroundColor: 'rgba(255, 253, 249, 0.78)',
-          }}
-        >
-          <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex justify-start sm:justify-center overflow-x-auto nasj-no-scrollbar nasj-scroll-fade">
-            <SlidingPillGroup
-              tone="dark"
-              items={occasionItems}
-              value={occasionFilter}
-              onChange={setOccasionFilter}
-              ariaLabel={st.startStep1Title}
-            />
+            </div>
+          </details>
+          <button type="button" onClick={() => onOpenAccount('signup')} className="rounded-full border border-[#D9C7B0] bg-[#FFFDF9] px-3 py-2 text-xs sm:text-sm font-semibold text-[#182437]">حساب جديد</button>
+          <button type="button" onClick={() => onOpenAccount('login')} className="rounded-full bg-[#C45116] px-3 py-2 text-xs sm:text-sm font-semibold text-white">تسجيل الدخول</button>
           </div>
         </div>
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14 sm:space-y-16">
-        {/* ─── STAGE 1: Editorial iPhone Mockup Template Gallery ─── */}
+        {/* ─── DESIGN SELECTION PAGE ─── */}
         <section id="step1-templates" className="space-y-6 scroll-mt-36" aria-labelledby="step1-heading">
           <div className="flex flex-col gap-4 pb-4" style={{ borderBottom: '1px solid rgba(217, 199, 176, 0.7)' }}>
             <div className="flex items-start gap-3">
@@ -310,7 +262,17 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
                 <article
                   key={tpl.id}
                   data-tpl-card="true"
-                  onClick={() => setSelectedTplId(tpl.id)}
+                  onClick={() => {
+                    if (selectedPlan) {
+                      setSelectedTplId(tpl.id);
+                      rotateOrderIdIfPaid();
+                      applyTemplateToConfig(tpl, selectedPlan);
+                      onStartStudio(selectedPlan);
+                    } else {
+                      setSelectedTplId(tpl.id);
+                      scrollToPlanSection();
+                    }
+                  }}
                   className="nasj-card-hover group rounded-3xl overflow-hidden transition duration-200 ease-out cursor-pointer flex flex-col"
                   style={{
                     backgroundColor: '#FFFDF9',
@@ -380,11 +342,7 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
                         className="flex-1"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (active) {
-                            launchWithTemplate(tpl);
-                          } else {
-                            setSelectedTplId(tpl.id);
-                          }
+                          launchWithTemplate(tpl);
                         }}
                       >
                         {active
@@ -401,7 +359,7 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
           </div>
         </section>
 
-        {/* ─── STAGE 2: Side-by-Side Basic (499 EGP) vs VIP (899 EGP) Comparison (No Default Selection!) ─── */}
+        {/* ─── PACKAGE SELECTION PAGE ─── */}
         <section
           id="step2-plans"
           className="space-y-6 scroll-mt-36"
@@ -450,11 +408,11 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
                   role="radio"
                   aria-checked={active}
                   tabIndex={0}
-                  onClick={() => setSelectedPlan(planKey)}
+                  onClick={() => choosePlanAndContinue(planKey)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedPlan(planKey);
+                      choosePlanAndContinue(planKey);
                     }
                   }}
                   className="nasj-card-hover relative rounded-3xl p-6 text-start transition duration-200 cursor-pointer flex flex-col gap-4 focus-visible:outline-2 focus-visible:outline-[#C45116] focus-visible:outline-offset-2"
@@ -569,55 +527,9 @@ export function StartScreen({ onStartStudio, onPreviewTemplate }: StartScreenPro
             </p>
           </div>
 
-          <WhatsAppSupportButton className="shrink-0" />
         </div>
       </footer>
 
-      {/* Single Unified Fixed Bottom Launch Bar (Fixed on BOTH Desktop & Mobile — Zero Duplicates!) */}
-      <div
-        data-launch-dock="true"
-        className="fixed inset-x-0 bottom-0 sm:bottom-4 z-50 px-3 sm:px-0 pointer-events-none"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
-        <div
-          className="pointer-events-auto mx-auto sm:max-w-2xl rounded-t-2xl sm:rounded-full backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-lg"
-          style={{
-            backgroundColor: 'rgba(255, 253, 249, 0.96)',
-            border: '1px solid #D9C7B0',
-          }}
-        >
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-medium text-[#5A6475] truncate">
-              {selectedTpl ? selectedTpl.names[studioLang] : st.startNoTplSelectedLabel}
-            </p>
-            {selectedPkg && selectedPkgName ? (
-              <p className="text-xs sm:text-sm font-bold text-[#182437]">
-                <bdi>{selectedPkgName}</bdi> ·{' '}
-                <span style={{ color: '#182437' }}>
-                  {selectedPkg.priceEgp}{' '}
-                  <span style={{ color: '#168E4E' }}>{st.s4Currency}</span>
-                </span>
-              </p>
-            ) : (
-              <p className="text-xs sm:text-sm font-bold text-[#C45116]">
-                {st.startNoPlanSelectedLabel}
-              </p>
-            )}
-          </div>
-          <NasjButton
-            variant={selectedTpl && selectedPlan ? 'orange' : 'primary'}
-            size="md"
-            onClick={() => launchWithTemplate(selectedTpl)}
-            className="shrink-0 sm:px-7 sm:py-3"
-          >
-            {!selectedTpl
-              ? st.startChooseTplFirstBtn
-              : !selectedPlan
-                ? st.startChoosePlanFirstBtn
-                : st.startCtaPrefix}
-          </NasjButton>
-        </div>
-      </div>
     </div>
   );
 }

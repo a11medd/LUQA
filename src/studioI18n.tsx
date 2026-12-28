@@ -279,8 +279,8 @@ export interface StudioDict {
 }
 
 const AR: StudioDict = {
-  brandName: 'نَسج. NASJ',
-  studioTitle: 'نَسج. NASJ',
+  brandName: 'لُقى',
+  studioTitle: 'لُقى',
   studioSubtitle: 'اضغط على أي عنصر في الدعوة وعدّله فورًا',
   siteLangLabel: 'لغة الموقع',
   homeBtnLabel: 'الرئيسية',
@@ -380,7 +380,7 @@ const AR: StudioDict = {
   addColorSwatch: '+ لون',
   s4Publishing: 'جاري تجهيز رابط دعوتك القصير...',
   s4ShortLinkLabel: 'رابط دعوتك المختصر:',
-  startHeroTitle: 'صمّم لحظتك مع نَسج',
+  startHeroTitle: 'تفاصيل تصنع لقاءً يُذكر',
   startStep1Title: 'اختر تصميم القالب والمناسبة',
   startStep1Sub: 'كل تفاصيل الدعوة من نصوص وألوان وصور وظرف قابلة للتعديل بعد الاختيار',
   startStep2Title: 'اختر نوع الباقة',
@@ -566,8 +566,8 @@ const AR: StudioDict = {
 };
 
 const EN: StudioDict = {
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA',
+  studioTitle: 'LUQA',
   studioSubtitle: 'Click any text or icon to edit live',
   siteLangLabel: 'Site Language',
   homeBtnLabel: 'Home',
@@ -667,7 +667,7 @@ const EN: StudioDict = {
   addColorSwatch: '+ Color',
   s4Publishing: 'Generating your short invitation link...',
   s4ShortLinkLabel: 'Your Short Invitation Link:',
-  startHeroTitle: 'Craft Your Moment with NASJ',
+  startHeroTitle: 'Details create a gathering worth remembering',
   startStep1Title: 'Choose Your Invitation Template',
   startStep1Sub: 'You can customize every text, color, envelope, photo, and song right after',
   startStep2Title: 'Choose Your Package',
@@ -854,8 +854,8 @@ const EN: StudioDict = {
 
 const FR: StudioDict = {
   ...EN,
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA · لُقى',
+  studioTitle: 'LUQA · لُقى',
   studioSubtitle: 'Cliquez sur un texte ou une icône pour modifier',
   siteLangLabel: 'Langue du site',
   homeBtnLabel: 'Accueil',
@@ -875,7 +875,7 @@ const FR: StudioDict = {
   addColorSwatch: '+ Couleur',
   s4Publishing: 'Création de votre lien court...',
   s4ShortLinkLabel: 'Votre lien court :',
-  startHeroTitle: 'Façonnez votre moment avec NASJ',
+  startHeroTitle: 'Façonnez votre moment avec LUQA',
   startStep1Title: 'Choisissez votre Modèle d’Invitation',
   startStep1Sub: 'Personnalisez tous les textes, couleurs, photos et musiques ensuite',
   startStep2Title: 'Choisissez votre Forfait',
@@ -1042,8 +1042,8 @@ const FR: StudioDict = {
 
 const DE: StudioDict = {
   ...EN,
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA · لُقى',
+  studioTitle: 'LUQA · لُقى',
   studioSubtitle: 'Auf Text oder Symbol klicken zum Bearbeiten',
   siteLangLabel: 'Sprache',
   tabEnvelope: 'Umschlag',
@@ -1062,7 +1062,7 @@ const DE: StudioDict = {
   addColorSwatch: '+ Farbe',
   s4Publishing: 'Kurzlink wird erstellt...',
   s4ShortLinkLabel: 'Ihr kurzer Einladungslink:',
-  startHeroTitle: 'Gestalte deinen Moment mit NASJ',
+  startHeroTitle: 'Gestalte deinen Moment mit LUQA',
   startStep1Title: 'Einladungsvorlage wählen',
   startStep1Sub: 'Alle Texte, Farben, Fotos und Musik sind anschließend frei anpassbar',
   startStep2Title: 'Paket auswählen',
@@ -1229,8 +1229,8 @@ const DE: StudioDict = {
 
 const ES: StudioDict = {
   ...EN,
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA · لُقى',
+  studioTitle: 'LUQA · لُقى',
   studioSubtitle: 'Haz clic en cualquier texto o icono para editar',
   siteLangLabel: 'Idioma',
   tabEnvelope: 'Sobre',
@@ -1249,7 +1249,7 @@ const ES: StudioDict = {
   addColorSwatch: '+ Color',
   s4Publishing: 'Generando tu enlace corto...',
   s4ShortLinkLabel: 'Tu enlace corto:',
-  startHeroTitle: 'Diseña tu momento con NASJ',
+  startHeroTitle: 'Diseña tu momento con LUQA',
   startStep1Title: 'Elige tu Plantilla de Invitación',
   startStep1Sub: 'Personaliza textos, colores, sobre, fotos y música en segundos',
   startStep2Title: 'Elige tu Paquete',
@@ -1416,8 +1416,8 @@ const ES: StudioDict = {
 
 const TR: StudioDict = {
   ...EN,
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA · لُقى',
+  studioTitle: 'LUQA · لُقى',
   studioSubtitle: 'Düzenlemek için herhangi bir metne veya ikona dokunun',
   siteLangLabel: 'Site Dili',
   tabEnvelope: 'Zarf',
@@ -1436,7 +1436,7 @@ const TR: StudioDict = {
   addColorSwatch: '+ Renk',
   s4Publishing: 'Kısa bağlantınız oluşturuluyor...',
   s4ShortLinkLabel: 'Kısa Davetiye Bağlantınız:',
-  startHeroTitle: 'Anını NASJ ile Tasarla',
+  startHeroTitle: 'Anını LUQA ile Tasarla',
   startStep1Title: 'Davetiye Şablonunuzu Seçin',
   startStep1Sub: 'Tüm metinleri, renkleri, zarfı, fotoğrafı ve şarkıyı özgürce düzenleyin',
   startStep2Title: 'Paketinizi Seçin',
@@ -1603,8 +1603,8 @@ const TR: StudioDict = {
 
 const IT: StudioDict = {
   ...EN,
-  brandName: 'NASJ · نَسج.',
-  studioTitle: 'NASJ · نَسج.',
+  brandName: 'LUQA · لُقى',
+  studioTitle: 'LUQA · لُقى',
   studioSubtitle: 'Clicca su qualsiasi testo o icona per modificare',
   siteLangLabel: 'Lingua del sito',
   tabEnvelope: 'Busta',
@@ -1623,7 +1623,7 @@ const IT: StudioDict = {
   addColorSwatch: '+ Colore',
   s4Publishing: 'Generazione del link breve...',
   s4ShortLinkLabel: 'Il tuo link breve:',
-  startHeroTitle: 'Crea il tuo momento con NASJ',
+  startHeroTitle: 'Crea il tuo momento con LUQA',
   startStep1Title: 'Scegli il Modello del tuo Invito',
   startStep1Sub: 'Personalizza testi, colori, busta, foto e musica in un attimo',
   startStep2Title: 'Scegli il Pacchetto',
@@ -1800,23 +1800,6 @@ const DICTS: Record<StudioLangCode, StudioDict> = {
 
 const STORAGE_KEY = 'studio-ui-lang-v1';
 
-function detectDeviceLanguage(): StudioLangCode {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY) as StudioLangCode | null;
-    if (saved && saved in DICTS) return saved;
-  } catch {
-    /* ignore */
-  }
-  if (typeof navigator !== 'undefined') {
-    const candidates = [...(navigator.languages || []), navigator.language].filter(Boolean);
-    for (const raw of candidates) {
-      const base = raw.toLowerCase().split('-')[0] as StudioLangCode;
-      if (base in DICTS) return base;
-    }
-  }
-  return 'ar';
-}
-
 interface StudioLangCtx {
   studioLang: StudioLangCode;
   setStudioLang: (code: StudioLangCode) => void;
@@ -1827,7 +1810,7 @@ interface StudioLangCtx {
 const StudioLangContext = createContext<StudioLangCtx | null>(null);
 
 export function StudioLangProvider({ children }: { children: ReactNode }) {
-  const [studioLang, setStudioLangState] = useState<StudioLangCode>(() => detectDeviceLanguage());
+  const [studioLang, setStudioLangState] = useState<StudioLangCode>('ar');
 
   const setStudioLang = (code: StudioLangCode) => {
     setStudioLangState(code);

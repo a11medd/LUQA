@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 /**
- * Telegram 1-Tap Order Approval Webhook for NASJ (نَسج.).
+ * Telegram 1-Tap Order Approval Webhook for LUQA (لُقى).
  *
  * - GET ?register=1 : Idempotently registers this fixed Edge Function URL with Telegram `setWebhook`.
  * - POST (from Telegram):
@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
         chat_id: chatId,
         parse_mode: "HTML",
         text: [
-          "👋 <b>أهلًا بك في بوت مراجعة طلبات نَسج. NASJ</b>",
+          "👋 <b>أهلًا بك في بوت مراجعة طلبات لُقى LUQA</b>",
           "",
           `معرّف المحادثة الخاص بك (Chat ID): <code>${chatId}</code>`,
           "",

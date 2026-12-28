@@ -9,7 +9,6 @@ import {
   Footer,
   Gratitude,
   Guidelines,
-  LangToggle,
   MusicToggle,
   SaveTheDate,
   Schedule,
@@ -32,17 +31,25 @@ const RevealCardPreview = lazy(() =>
   import('./components/RevealCardPreview').then((m) => ({ default: m.RevealCardPreview })),
 );
 import { SlidingPillGroup } from './components/ui/NasjPrimitives';
+import { BrandLogo } from './components/BrandLogo';
+import { AccountPagePasswordV2 as AccountPage } from './components/AccountPagePasswordV2';
+import { ReviewWidget } from './components/ReviewWidget';
+import { SupportCenter } from './components/SupportCenter';
 import { useMusic } from './hooks/useMusic';
 import { useLang } from './i18n';
 import { computeGeo, readViewport } from './lib/geometry';
 import { applyPlanTransition } from './lib/planTransition';
+import { generateFreshOrderId } from './lib/paymentGate';
 import { useLiveConfig, type PlanTier } from './liveConfig';
 import { useStudioLang } from './studioI18n';
+import { recordAnalyticsEvent } from './lib/engagementBackend';
+
+const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 
 const NEXT: Partial<Record<Stage, Stage>> = { opening: 'reveal', reveal: 'done' };
 const DURATION: Partial<Record<Stage, number>> = { opening: 4000, reveal: 900 };
 
-type AppView = 'start' | 'home_preview' | 'studio' | 'review';
+type AppView = 'start' | 'home_preview' | 'studio' | 'review' | 'admin' | 'support';
 type StudioScreen = 'envelope' | 'reveal_card' | 'inside';
 
 function computePreviewGeo(fullViewport: boolean) {
@@ -59,6 +66,21 @@ export default function App() {
       <AppShell />
     </VipPromptProvider>
   );
+}
+
+function viewFromPath(pathname: string): AppView | 'login' | 'signup' {
+  if (pathname === '/customize') return 'studio';
+  if (pathname === '/preview') return 'home_preview';
+  if (pathname === '/checkout') return 'review';
+  if (pathname === '/admin') return 'admin';
+  if (pathname === '/support') return 'support';
+  if (pathname === '/login') return 'login';
+  if (pathname === '/signup') return 'signup';
+  return 'start';
+}
+
+function pathForView(view: AppView | 'login' | 'signup') {
+  return ({ start: '/', home_preview: '/preview', studio: '/customize', review: '/checkout', admin: '/admin', support: '/support', login: '/login', signup: '/signup' } as const)[view];
 }
 
 function AppShell() {
@@ -85,7 +107,13 @@ function AppShell() {
   const hasEnvelope = config.plan === 'vip';
   const hasMusic = config.plan === 'vip';
 
-  const [view, setView] = useState<AppView>(() => (isGuestView || isDirectOpen ? 'studio' : 'start'));
+  useEffect(() => {
+    if (!isGuestView) return;
+    const slug = new URLSearchParams(window.location.search).get('i') || window.location.pathname.match(/^\/i\/([^/]+)/)?.[1] || null;
+    void recordAnalyticsEvent(slug, 'view');
+  }, [isGuestView]);
+
+  const [view, setView] = useState<AppView | 'login' | 'signup'>(() => (isGuestView || isDirectOpen ? 'studio' : viewFromPath(window.location.pathname)));
   const [studioScreen, setStudioScreen] = useState<StudioScreen>(() => (hasEnvelope && !isDirectOpen ? 'envelope' : 'inside'));
   const [stage, setStage] = useState<Stage>(() => (isDirectOpen || !hasEnvelope ? 'done' : 'sealed'));
   const [ready, setReady] = useState(() => isDirectOpen || !hasEnvelope);
@@ -98,6 +126,19 @@ function AppShell() {
   const music = useMusic();
   const stageRef = useRef(stage);
   stageRef.current = stage;
+
+  const navigateTo = useCallback((next: AppView | 'login' | 'signup') => {
+    const path = pathForView(next);
+    if (window.location.pathname !== path) window.history.pushState({ lugaView: next }, '', path);
+    setView(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setView(viewFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Keep music engine synced ONLY for VIP; Basic Plan strictly silences music
   useEffect(() => {
@@ -278,7 +319,7 @@ function AppShell() {
 
   const handlePreviewFromHome = useCallback(
     (plan: PlanTier) => {
-      setView('home_preview');
+      navigateTo('home_preview');
       setIsPreviewMode(true);
       setActiveEdit(null);
       window.scrollTo(0, 0);
@@ -294,12 +335,12 @@ function AppShell() {
         setReady(true);
       }
     },
-    [music, setActiveEdit, setIsPreviewMode],
+    [music, navigateTo, setActiveEdit, setIsPreviewMode],
   );
 
   const handleEnterStudio = useCallback(
     (plan: PlanTier) => {
-      setView('studio');
+      navigateTo('studio');
       setIsPreviewMode(false);
       setActiveEdit(null);
       if (!isStudioGuideSuppressed()) {
@@ -318,7 +359,7 @@ function AppShell() {
         setReady(true);
       }
     },
-    [music, setActiveEdit, setIsPreviewMode],
+    [music, navigateTo, setActiveEdit, setIsPreviewMode],
   );
 
   // Keep browser tab title & <html lang/dir> brand-accurate across StartScreen, Studio & Review
@@ -328,15 +369,15 @@ function AppShell() {
     if (view === 'start') {
       html.lang = studioLang;
       html.dir = studioDir;
-      document.title = studioLang === 'ar' ? 'نَسج. NASJ — صمّم لحظتك' : 'NASJ — Craft Your Moment';
+      document.title = 'لُقا — الدعوات الرقمية';
       return;
     }
     html.lang = activeLanguage.code;
     html.dir = activeLanguage.dir;
     if (view === 'review') {
-      document.title = studioLang === 'ar' ? 'مراجعة الطلب والدفع · نَسج. NASJ' : 'Order Review & Checkout · NASJ';
+      document.title = 'مراجعة الطلب والدفع · لُقا';
     } else {
-      document.title = `${t.docTitle} · نَسج. NASJ`;
+      document.title = `${t.docTitle} · لُقا`;
     }
   }, [isGuestView, view, studioLang, studioDir, activeLanguage.code, activeLanguage.dir, t.docTitle]);
 
@@ -345,18 +386,16 @@ function AppShell() {
     setMobileDrawerOpen(false);
     setActiveEdit(null);
     setIsPreviewMode(false);
-    setView('start');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [music, setActiveEdit, setIsPreviewMode]);
+    navigateTo('start');
+  }, [music, navigateTo, setActiveEdit, setIsPreviewMode]);
 
   const handleGoToReview = useCallback(() => {
     music.stop();
     setMobileDrawerOpen(false);
     setActiveEdit(null);
     setIsPreviewMode(false);
-    setView('review');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [music, setActiveEdit, setIsPreviewMode]);
+    navigateTo('review');
+  }, [music, navigateTo, setActiveEdit, setIsPreviewMode]);
 
   const handleDockModeChange = useCallback(
     (mode: 'preview' | 'edit') => {
@@ -399,12 +438,12 @@ function AppShell() {
           <Guidelines />
           <CustomSections />
           <Gratitude />
+          <ReviewWidget />
           <Footer />
         </main>
         {hasEnvelope && stage !== 'done' && <EnvelopeScene stage={stage} geo={geo} ready={ready} onOpen={openEnvelope} />}
         <div className={`top-controls${pageVisible ? ' is-visible' : ''}${surfaceClass}`}>
           {hasMusic && <MusicToggle status={music.status} visible={pageVisible} onToggle={music.toggle} />}
-          <LangToggle visible={pageVisible} />
         </div>
       </>
     );
@@ -417,10 +456,26 @@ function AppShell() {
         <StartScreen
           onStartStudio={handleEnterStudio}
           onPreviewTemplate={handlePreviewFromHome}
+          onOpenAccount={navigateTo}
         />
       </div>
     );
   }
+
+  if (view === 'login' || view === 'signup') {
+    return <AccountPage mode={view} onSwitchMode={navigateTo} onContinue={() => navigateTo('start')} onOpenInvitation={(saved) => {
+      generateFreshOrderId();
+      setConfig((prev) => ({ ...prev, ...saved }));
+      setIsPreviewMode(false);
+      navigateTo('studio');
+    }} />;
+  }
+
+  if (view === 'admin') {
+    return <Suspense fallback={<div className="min-h-screen bg-[#F8F4EC]" />}><AdminDashboard onBack={handleReturnHome} /></Suspense>;
+  }
+
+  if (view === 'support') return <SupportCenter onBack={handleReturnHome} />;
 
   // 2a. Full Interactive Live Template Preview Launched From Homepage ("معاينة" Button)
   if (view === 'home_preview') {
@@ -430,18 +485,6 @@ function AppShell() {
           dir={studioDir}
           className="fixed top-3.5 left-3.5 z-[115] flex items-center gap-2 font-sans"
         >
-          <button
-            type="button"
-            onClick={handleReturnHome}
-            className="nasj-btn-hover nasj-pressable inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md cursor-pointer"
-            style={{
-              backgroundColor: 'rgba(255, 253, 249, 0.94)',
-              color: '#182437',
-              border: '1px solid #D9C7B0',
-            }}
-          >
-            <span>{st.homePreviewBackBtn}</span>
-          </button>
           <button
             type="button"
             onClick={() => handleEnterStudio(config.plan)}
@@ -469,6 +512,7 @@ function AppShell() {
             <Guidelines />
             <CustomSections />
             <Gratitude />
+            <ReviewWidget />
             <Footer />
           </main>
           {hasEnvelope && stage !== 'done' && (
@@ -476,7 +520,6 @@ function AppShell() {
           )}
           <div className={`top-controls${pageVisible ? ' is-visible' : ''}${surfaceClass}`}>
             {hasMusic && <MusicToggle status={music.status} visible={pageVisible} onToggle={music.toggle} />}
-            <LangToggle visible={pageVisible} />
           </div>
         </div>
       </div>
@@ -489,17 +532,18 @@ function AppShell() {
       <div key="view-review" className="nasj-page-enter">
         <Suspense fallback={<div className="min-h-screen bg-[#F8F4EC]" />}>
           <OrderReviewPage
-            onBackToStudio={() => {
-              setIsPreviewMode(false);
-              setView('studio');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
             onBackToHome={handleReturnHome}
             onPlanChange={(plan) => {
+              setIsPreviewMode(false);
+              navigateTo('studio');
               if (plan === 'basic') {
                 music.stop();
                 setStudioScreen('inside');
                 setStage('done');
+              } else {
+                setStudioScreen('envelope');
+                setStage('sealed');
+                setReady(true);
               }
             }}
             paidVersion={paidVersion}
@@ -509,8 +553,6 @@ function AppShell() {
       </div>
     );
   }
-
-  const activeDockMode: 'preview' | 'edit' = isPreviewMode ? 'preview' : 'edit';
 
   // 3. Studio View: Always-Visible Customizer Sidebar + Sliding Screen Tabs + Unified Bottom Preview/Edit Dock
   return (
@@ -536,31 +578,14 @@ function AppShell() {
         </div>
 
         <div className="relative min-h-screen overflow-x-clip flex flex-col">
-          {/* Clean Top Bar: Home Button + Sliding Screen Tabs (Duplicate Top Preview & Undo/Redo Removed!) */}
+          {/* Site navigation and editing tools stay available at the top of every studio screen. */}
           <div
             dir={studioDir}
             className="sticky top-0 z-[75] h-[54px] backdrop-blur-md px-3 flex items-center justify-between gap-2 font-sans"
             style={{ backgroundColor: 'rgba(248, 244, 236, 0.96)', borderBottom: '1px solid #DFD3C3' }}
           >
             <div className="flex items-center gap-2 overflow-x-auto min-w-0">
-              <button
-                type="button"
-                onClick={handleReturnHome}
-                title={st.homeBtnLabel}
-                aria-label={st.homeBtnLabel}
-                className="nasj-btn-hover nasj-pressable shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition"
-                style={{
-                  backgroundColor: '#FFFDF9',
-                  color: '#182437',
-                  border: '1px solid #D9C7B0',
-                }}
-              >
-                <svg className="w-3.5 h-3.5 shrink-0 text-[#C45116]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 10.5 12 3l9 7.5" />
-                  <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
-                </svg>
-                <span>{st.homeBtnLabel}</span>
-              </button>
+              <BrandLogo size="sm" tone="dark" title={st.homeBtnLabel} onClick={handleReturnHome} />
 
               <span aria-hidden="true" className="w-[1px] h-5 shrink-0" style={{ backgroundColor: '#DFD3C3' }} />
 
@@ -620,21 +645,14 @@ function AppShell() {
               )}
             </div>
 
-            {/* Quiet Help Button to Reopen Guided Editing Steps Anytime (Mobile Review Button Removed) */}
-            <button
-              type="button"
-              onClick={() => setOnboardingOpen(true)}
-              title={st.guideOpenBtn}
-              aria-label={st.guideOpenBtn}
-              className="nasj-btn-hover nasj-pressable shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer"
-              style={{
-                backgroundColor: '#FFFDF9',
-                color: '#182437',
-                border: '1px solid #D9C7B0',
-              }}
-            >
-              ?
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex items-center gap-1" aria-label="التراجع والإعادة">
+                <button type="button" onClick={undo} disabled={!canUndo} title={st.undoLabel} aria-label={st.undoLabel} className="nasj-pressable h-8 w-8 rounded-full border border-[#D9C7B0] bg-[#FFFDF9] text-sm disabled:opacity-40">↶</button>
+                <button type="button" onClick={redo} disabled={!canRedo} title={st.redoLabel} aria-label={st.redoLabel} className="nasj-pressable h-8 w-8 rounded-full border border-[#D9C7B0] bg-[#FFFDF9] text-sm disabled:opacity-40">↷</button>
+              </div>
+              <button type="button" onClick={togglePreviewMode} className="rounded-full border border-[#D9C7B0] bg-[#FFFDF9] px-2.5 py-1.5 text-[11px] font-semibold text-[#182437]">{st.mobileViewPreview}</button>
+              <button type="button" onClick={() => handleDockModeChange('edit')} className="rounded-full bg-[#C45116] px-2.5 py-1.5 text-[11px] font-semibold text-white">التخصيص والدفع</button>
+            </div>
           </div>
 
         <div
@@ -661,6 +679,7 @@ function AppShell() {
                 <Guidelines />
                 <CustomSections />
                 <Gratitude />
+                <ReviewWidget />
                 <Footer />
               </main>
 
@@ -677,7 +696,6 @@ function AppShell() {
 
               <div className={`top-controls top-controls--studio${pageVisible ? ' is-visible' : ''}${surfaceClass}`}>
                 {hasMusic && <MusicToggle status={music.status} visible={pageVisible} onToggle={music.toggle} />}
-                <LangToggle visible={pageVisible} />
               </div>
             </>
           )}
@@ -716,74 +734,6 @@ function AppShell() {
           </div>
         </div>
       )}
-
-      {/* Unified Floating Bottom Dock (Desktop & Mobile): Undo + Gliding [Preview | Customize] + Redo */}
-      <div
-        dir="ltr"
-        data-tour-step="dock"
-        className="fixed left-1/2 lg:left-[calc(380px+(100%-380px)/2)] -translate-x-1/2 z-[110] flex items-center gap-1.5 font-sans"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
-      >
-        <button
-          type="button"
-          onClick={undo}
-          disabled={!canUndo}
-          title={st.undoLabel}
-          aria-label={st.undoLabel}
-          className="nasj-pressable w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center shadow-lg cursor-pointer transition disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: canUndo ? 'rgba(255, 253, 249, 0.96)' : 'rgba(248, 244, 236, 0.72)',
-            color: canUndo ? '#182437' : '#8A94A3',
-            border: '1px solid #D9C7B0',
-          }}
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 14 4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-          </svg>
-        </button>
-
-        <div dir={studioDir} className="shadow-xl rounded-full">
-          <SlidingPillGroup<'preview' | 'edit'>
-            tone="dark"
-            size="md"
-            value={activeDockMode}
-            onChange={handleDockModeChange}
-            items={[
-              { id: 'preview', label: st.mobileViewPreview },
-              {
-                id: 'edit',
-                label: st.mobileViewEdit,
-                icon: (
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
-                ),
-              },
-            ]}
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={redo}
-          disabled={!canRedo}
-          title={st.redoLabel}
-          aria-label={st.redoLabel}
-          className="nasj-pressable w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center shadow-lg cursor-pointer transition disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: canRedo ? 'rgba(255, 253, 249, 0.96)' : 'rgba(248, 244, 236, 0.72)',
-            color: canRedo ? '#182437' : '#8A94A3',
-            border: '1px solid #D9C7B0',
-          }}
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m15 14 5-5-5-5" />
-            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
-          </svg>
-        </button>
-      </div>
 
       <InlineEditorPopover />
 

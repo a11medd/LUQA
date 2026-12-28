@@ -32,7 +32,7 @@ import {
   type PlanTier,
   type SectionVisibility,
 } from '../liveConfig';
-import { STUDIO_LANGUAGES, useStudioLang, type StudioLangCode } from '../studioI18n';
+import { useStudioLang } from '../studioI18n';
 import { BrandLogo } from './BrandLogo';
 import { readPhotoFileAsConfigPatch } from './PhotoEditorModal';
 import { ProColorPicker } from './ProColorPicker';
@@ -45,9 +45,9 @@ import {
 import { CrownIcon } from './VipUpgradePopover';
 
 const THEME_SWATCHES = [
-  { hex: '#182437', label: 'NASJ Navy / كحلي نَسج' },
+  { hex: '#182437', label: 'كحلي لُقا' },
   { hex: '#2D3A2E', label: 'Serene Olive / زيتوني هادئ' },
-  { hex: '#C45116', label: 'NASJ Orange / برتقالي نَسج' },
+  { hex: '#C45116', label: 'برتقالي لُقا' },
   { hex: '#6B1D2F', label: 'Velvet Burgundy / مخملي دافئ' },
   { hex: '#7A5C38', label: 'Champagne Gold / ذهبي هادئ' },
   { hex: '#4A2C5A', label: 'Editorial Plum / بنفسجي راقٍ' },
@@ -112,7 +112,7 @@ export function CustomizerPanel({
 }) {
   const { config, setConfig, draftSavedAt, resetDraft, setPhotoModalOpen } = useLiveConfig();
   const { lang, switchLang } = useLang();
-  const { studioLang, setStudioLang, studioDir, st } = useStudioLang();
+  const { studioLang, studioDir, st } = useStudioLang();
   const isAr = studioLang === 'ar';
 
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -379,20 +379,6 @@ export function CustomizerPanel({
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <select
-              aria-label={st.siteLangLabel}
-              title={st.siteLangLabel}
-              value={studioLang}
-              onChange={(e) => setStudioLang(e.target.value as StudioLangCode)}
-              className="rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer focus:outline-none"
-              style={{ backgroundColor: '#FFFDF9', border: '1px solid #D9C7B0', color: '#182437' }}
-            >
-              {STUDIO_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
             {onCloseMobile && (
               <button
                 type="button"

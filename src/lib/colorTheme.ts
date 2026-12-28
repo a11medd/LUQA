@@ -206,9 +206,9 @@ export function buildEnvelopeColorMatrix(primaryHex: string): string | null {
   const tb = b255 / 255;
 
   const baseLum = 0.215;
-  const targetLum = 0.299 * tr + 0.587 * tg + 0.114 * tb;
-  const maxGain = targetLum > 0.55 ? 0.85 / Math.max(0.01, Math.max(tr, tg, tb)) : 1 / baseLum;
-  const scale = Math.min(1 / baseLum, maxGain);
+  // Match the selected target hue at the source art's average paper luminance.
+  // The former 0.85 ceiling muted light colors (especially ivory and pastels).
+  const scale = 1 / baseLum;
 
   const f = (n: number) => n.toFixed(4);
   const rR = tr * scale * 0.299;

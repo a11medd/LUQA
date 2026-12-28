@@ -28,9 +28,9 @@ const SIZE_CLASSES: Record<NasjButtonSize, string> = {
 };
 
 /**
- * Unified NASJ Dark Rounded Pill Button System with Signature Orange (#C45116) Press & Active Shift:
+ * Unified LUQA Dark Rounded Pill Button System with Signature Orange (#C45116) Press & Active Shift:
  * - `primary` / `navy`: Deep editorial navy rounded pill (#182437) that shifts smoothly to #C45116 on press/selected
- * - `orange`: Signature NASJ burnt-orange rounded pill (#C45116) for key highlights & edit actions
+ * - `orange`: Signature LUQA burnt-orange rounded pill (#C45116) for key highlights & edit actions
  * - `secondary`: Quiet warm ivory rounded pill (#FFFDF9 + hairline #D9C7B0)
  */
 export function NasjButton({

@@ -1,5 +1,5 @@
 /**
- * NASJ In-Site Payment Gate & Admin Review State.
+ * LUQA In-Site Payment Gate & Admin Review State.
  * The shareable invitation link remains strictly LOCKED until the admin reviews
  * the uploaded transfer receipt via Telegram and taps Approve (`status === 'approved'`).
  */
@@ -23,7 +23,7 @@ const ORDER_ID_KEY = 'invite-studio-order-id-v1';
 const PAID_ORDERS_KEY = 'invite-studio-paid-orders-v1';
 const REVIEW_STATUS_KEY = 'nasj-order-review-status-v1';
 
-function generateFreshOrderId(): string {
+export function generateFreshOrderId(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 6; i++) {
@@ -53,11 +53,9 @@ export function getOrCreateOrderId(): string {
  * receive a fresh Order ID when starting a brand-new template design.
  */
 export function rotateOrderIdIfPaid(): string {
-  const current = getOrCreateOrderId();
-  if (isOrderPaid(current)) {
-    return generateFreshOrderId();
-  }
-  return current;
+  // Every new design starts a fresh payment order. Reusing a pending order can
+  // overwrite a previous customer's receipt, plan, or contact details.
+  return generateFreshOrderId();
 }
 
 export function isOrderPaid(orderId: string): boolean {

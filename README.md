@@ -1,6 +1,6 @@
-# نَسج. NASJ — Classic Editorial Digital Invitations Platform
+# لُقى LUQA — Classic Editorial Digital Invitations Platform
 
-**«صمّم لحظتك مع نَسج.»**
+**«تفاصيل تصنع لقاءً يُذكر.»**
 
 Self-serve digital invitation studio built with **React + TypeScript + Vite + Tailwind CSS + Supabase + Telegram 1-Tap Admin Review**, crafted with a Classic Editorial identity (`#182437` Navy, `#F8F4EC` Ivory, `#C45116` Burnt Orange, `#F28C45` Warm Orange, `#D9C7B0` Beige).
 

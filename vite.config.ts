@@ -17,12 +17,12 @@ function injectSiteMeta(): Plugin {
     transformIndexHtml(html) {
       const metaPath = path.resolve(__dirname, "site-meta.json");
       const fallback = {
-        pageTitle: "نَسج. NASJ — صمّم لحظتك مع نَسج",
-        ogTitle: "نَسج. NASJ · صمّم لحظتك مع نَسج",
-        ogSiteName: "نَسج. NASJ",
-        description: "صمّم لحظتك مع نَسج — دعوات إلكترونية بطابع كلاسيكي فاخر بتعديل مباشر وفوري.",
-        siteUrl: "https://nasj-seven.vercel.app/",
-        ogImage: "https://nasj-seven.vercel.app/og-image.jpg?v=5",
+        pageTitle: "لُقى — الدعوات الإلكترونية التفاعلية",
+        ogTitle: "لُقى · تفاصيل تصنع لقاءً يُذكر",
+        ogSiteName: "لُقى",
+        description: "لُقى — صمّم دعوتك الإلكترونية بتفاصيلك، وشارك لحظتك بتجربة تفاعلية فاخرة.",
+        siteUrl: "https://luqa.vercel.app/",
+        ogImage: "https://luqa.vercel.app/og-image.jpg?v=4",
         themeColor: "#F8F4EC",
       };
       const meta = fs.existsSync(metaPath)

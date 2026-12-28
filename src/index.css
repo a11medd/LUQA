@@ -15,6 +15,11 @@
   transition: opacity 0.5s ease;
 }
 
+/* The account page uses one compact circular home control in the corner. */
+.account-page-wrap > main > div > div:first-child > button:first-child {
+  display: none !important;
+}
+
 .top-controls.is-visible {
   opacity: 1;
   pointer-events: auto;
@@ -2393,6 +2398,11 @@ html[lang="ar"] .footer-whatsapp-btn {
 .footer-couple-names {
   font-family: var(--font-display);
   font-weight: 500;
+  display: block;
+  line-height: 1.5;
+  min-height: 1.5em;
+  overflow: visible;
+  padding-block: 0.12em 0.22em;
 }
 
 .footer-couple-names i {
@@ -2413,6 +2423,9 @@ html[lang="ar"] .footer-whatsapp-btn {
 html[lang="ar"] .footer-couple-names {
   font-family: var(--font-ar-ruqaa);
   font-size: clamp(28px, 8vw, 42px);
+  line-height: 1.55;
+  min-height: 1.55em;
+  padding-block: 0.18em 0.28em;
   letter-spacing: 0 !important;
 }
 
@@ -4110,7 +4123,7 @@ html[data-custom-ar-font="true"][lang="ar"] .gratitude-text {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   NASJ Motion System — Page, Screen, Step & Drawer Transitions
+   LUQA Motion System — Page, Screen, Step & Drawer Transitions
    + Crisp Hover Micro-Interactions Across All Interactive Elements
    ════════════════════════════════════════════════════════════════ */
 @keyframes nasjPageEnter {

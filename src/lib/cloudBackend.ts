@@ -1,5 +1,5 @@
 /**
- * NASJ Cloud Storage, Short-Link Publisher & Order Persistence Layer.
+ * LUQA Cloud Storage, Short-Link Publisher & Order Persistence Layer.
  *
  * - Production mode (when VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY are set):
  *   1. Uploads custom cover photos & audio files to Supabase Storage (`nasj-media`)
@@ -20,8 +20,41 @@ const ENV = (import.meta as unknown as { env?: Record<string, string> }).env || 
 const SUPABASE_URL = (ENV.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = ENV.VITE_SUPABASE_ANON_KEY || '';
 const MEDIA_BUCKET = ENV.VITE_SUPABASE_MEDIA_BUCKET || 'nasj-media';
+const RECEIPTS_BUCKET = ENV.VITE_SUPABASE_RECEIPTS_BUCKET || 'luqa-receipts';
 
 const LOCAL_PUBLISHED_KEY = 'nasj-published-v1';
+const AUTH_SESSION_KEY = 'luga-auth-session';
+
+export interface LugaAuthSession {
+  access_token: string;
+  refresh_token?: string;
+  expires_at?: number;
+  user: { id: string; email?: string; phone?: string };
+}
+
+export interface OwnedInvitation {
+  slug: string;
+  plan: string;
+  occasion: string;
+  config: Partial<LiveConfig>;
+  created_at: string;
+}
+
+export function getAuthSession(): LugaAuthSession | null {
+  try {
+    const session = JSON.parse(window.localStorage.getItem(AUTH_SESSION_KEY) || 'null') as LugaAuthSession | null;
+    return session?.access_token && session.user?.id ? session : null;
+  } catch { return null; }
+}
+
+export async function listOwnedInvitations(accessToken: string): Promise<OwnedInvitation[]> {
+  if (!isCloudConfigured()) return [];
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/invitations?select=slug,plan,occasion,config,created_at&order=created_at.desc`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) throw new Error('تعذّر تحميل دعوات الحساب.');
+  return await res.json() as OwnedInvitation[];
+}
 
 export function isCloudConfigured(): boolean {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -68,6 +101,8 @@ function supabaseHeaders(extra: Record<string, string> = {}): Record<string, str
   if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
     headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
   }
+  const session = getAuthSession();
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
   return headers;
 }
 
@@ -104,7 +139,8 @@ export async function uploadMediaToCloud(
 
     const safeSlug = slugHint.replace(/[^a-z0-9-]/gi, '').slice(0, 28) || 'asset';
     const objectPath = `${folder}/${safeSlug}-${Date.now()}.${ext}`;
-    const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${objectPath}`, {
+    const bucket = folder === 'receipts' ? RECEIPTS_BUCKET : MEDIA_BUCKET;
+    const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`, {
       method: 'POST',
       headers: supabaseHeaders({
         'Content-Type': blob.type || 'application/octet-stream',
@@ -114,7 +150,8 @@ export async function uploadMediaToCloud(
     });
 
     if (!uploadRes.ok) return null;
-    return `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${objectPath}`;
+    if (folder === 'receipts') return `storage://${bucket}/${objectPath}`;
+    return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${objectPath}`;
   } catch {
     return null;
   }
@@ -134,6 +171,8 @@ export async function publishInvitation(
   config: LiveConfig,
   orderId: string,
 ): Promise<PublishResult> {
+  const session = getAuthSession();
+  if (!session) throw new Error('سجّل الدخول قبل نشر الدعوة.');
   const slug = buildShortSlug(config.slug, orderId);
   let persistedConfig: LiveConfig = { ...config };
 
@@ -162,27 +201,23 @@ export async function publishInvitation(
         method: 'POST',
         headers: supabaseHeaders({
           'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates',
+          Authorization: `Bearer ${session.access_token}`,
+          Prefer: 'return=minimal',
         }),
         body: JSON.stringify({
           slug,
           order_id: orderId,
+          owner_id: session.user.id,
           plan: persistedConfig.plan,
           occasion: persistedConfig.occasion,
           config: persistedConfig,
         }),
       });
-
-      if (res.ok) {
-        const origin = typeof window !== 'undefined' ? window.location.origin : '';
-        return {
-          slug,
-          shortUrl: buildShareableShortUrl(origin, slug),
-          mode: 'cloud',
-        };
-      }
-    } catch {
-      /* fall through to local short-link registry */
+      if (!res.ok) throw new Error('تعذّر حفظ الدعوة في الحساب.');
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      return { slug, shortUrl: buildShareableShortUrl(origin, slug), mode: 'cloud' };
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('تعذّر حفظ الدعوة في الحساب.');
     }
   }
 
@@ -216,13 +251,12 @@ export async function publishInvitation(
 export async function fetchPublishedInvitation(slug: string): Promise<Partial<LiveConfig> | null> {
   if (isCloudConfigured()) {
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/invitations?slug=eq.${encodeURIComponent(slug)}&select=config&limit=1`,
-        { headers: supabaseHeaders() },
-      );
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_invitation`, {
+        method: 'POST', headers: supabaseHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ p_slug: slug }),
+      });
       if (res.ok) {
-        const rows = (await res.json()) as Array<{ config?: Partial<LiveConfig> }>;
-        if (rows[0]?.config) return rows[0].config;
+        const config = await res.json() as Partial<LiveConfig> | null;
+        if (config) return config;
       }
     } catch {
       /* fall through to local */
@@ -255,13 +289,15 @@ export interface OrderSubmitResult {
 export async function submitOrderForReview(
   payload: InSitePaymentPayload,
 ): Promise<OrderSubmitResult> {
+  const session = getAuthSession();
+  if (!session) return { ok: false, error: 'سجّل الدخول أو أنشئ حسابًا قبل الدفع.' };
   if (!isCloudConfigured()) {
     return { ok: false, error: 'Cloud backend is not configured.' };
   }
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/order-review`, {
       method: 'POST',
-      headers: supabaseHeaders({ 'Content-Type': 'application/json' }),
+      headers: supabaseHeaders({ 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }),
       body: JSON.stringify({
         orderId: payload.orderId,
         method: payload.method,

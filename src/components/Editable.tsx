@@ -210,8 +210,8 @@ const COLOR_SWATCHES = [
   { hex: '#F8F4EC', label: 'Ivory' },
   { hex: '#E8D5B0', label: 'Champagne Gold' },
   { hex: '#F28C45', label: 'Warm Orange' },
-  { hex: '#C45116', label: 'NASJ Terracotta' },
-  { hex: '#182437', label: 'NASJ Navy' },
+  { hex: '#C45116', label: 'LUQA Terracotta' },
+  { hex: '#182437', label: 'LUQA Navy' },
   { hex: '#2D3A2E', label: 'Royal Olive' },
   { hex: '#8B1E32', label: 'Crimson Burgundy' },
 ];

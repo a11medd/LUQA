@@ -18,9 +18,10 @@ import {
   useLiveConfig,
   type PlanTier,
 } from '../liveConfig';
-import { STUDIO_LANGUAGES, useStudioLang, type StudioLangCode } from '../studioI18n';
+import { useStudioLang, type StudioLangCode } from '../studioI18n';
 import { BrandLogo } from './BrandLogo';
 import { CheckoutModal } from './CheckoutModal';
+import { EnvelopeScene, type Stage } from './Envelope';
 import { InvitationCard } from './InvitationCard';
 import { EWalletLogo, InstaPayLogo, PAYMENT_BRANDS } from './PaymentBrand';
 import {
@@ -34,10 +35,10 @@ import {
   Venue,
 } from './Sections';
 import { PRICING_PACKAGES, TEMPLATE_DEMOS } from '../lib/catalog';
+import { computeGeo, readViewport } from '../lib/geometry';
 import { IPhoneMockup, NasjButton } from './ui/NasjPrimitives';
 
 interface OrderReviewPageProps {
-  onBackToStudio: () => void;
   onBackToHome: () => void;
   onPlanChange: (plan: PlanTier) => void;
   paidVersion: number;
@@ -49,7 +50,6 @@ interface OrderReviewPageProps {
  * Completely separate from the customization studio sidebar so customers review calmly before paying.
  */
 export function OrderReviewPage({
-  onBackToStudio,
   onBackToHome,
   onPlanChange,
   paidVersion,
@@ -57,7 +57,7 @@ export function OrderReviewPage({
 }: OrderReviewPageProps) {
   const { config, setConfig, setIsPreviewMode } = useLiveConfig();
   const { lang, dir } = useLang();
-  const { studioLang, setStudioLang, studioDir, st } = useStudioLang();
+  const { studioLang, studioDir, st } = useStudioLang();
   const isAr = studioLang === 'ar';
 
   const [orderId] = useState<string>(() => getOrCreateOrderId());
@@ -69,6 +69,8 @@ export function OrderReviewPage({
   const [inPagePreviewOpen, setInPagePreviewOpen] = useState(false);
   const [reviewStatus, setReviewStatus] = useState<OrderReviewStatus>(() => getOrderReviewStatus(orderId));
   const [checkingReview, setCheckingReview] = useState(false);
+  const [previewStage, setPreviewStage] = useState<Stage>(() => config.plan === 'vip' ? 'sealed' : 'done');
+  const previewGeo = useMemo(() => computeGeo(readViewport()), []);
 
   const paid = useMemo(
     () => reviewStatus === 'approved' || isOrderPaid(orderId),
@@ -88,6 +90,21 @@ export function OrderReviewPage({
       setIsPreviewMode(false);
     };
   }, [inPagePreviewOpen, setIsPreviewMode]);
+
+  useEffect(() => {
+    if (!inPagePreviewOpen) {
+      setPreviewStage(config.plan === 'vip' ? 'sealed' : 'done');
+      return;
+    }
+    if (previewStage === 'opening') {
+      const timer = window.setTimeout(() => setPreviewStage('reveal'), 1200);
+      return () => window.clearTimeout(timer);
+    }
+    if (previewStage === 'reveal') {
+      const timer = window.setTimeout(() => setPreviewStage('done'), 900);
+      return () => window.clearTimeout(timer);
+    }
+  }, [config.plan, inPagePreviewOpen, previewStage]);
 
   const handlePlanSelect = (targetPlan: PlanTier) => {
     setConfig((prev) => applyPlanTransition(prev, targetPlan));
@@ -211,10 +228,6 @@ export function OrderReviewPage({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" tone="dark" onClick={onBackToHome} title={st.homeBtnLabel} />
-            <span aria-hidden="true" className="hidden sm:inline-block w-[1px] h-5 bg-[#DFD3C3]" />
-            <NasjButton variant="secondary" size="sm" onClick={onBackToStudio}>
-              {st.backToEditBtn}
-            </NasjButton>
           </div>
 
           <div className="flex items-center gap-2">
@@ -224,19 +237,6 @@ export function OrderReviewPage({
             >
               {orderId}
             </span>
-            <select
-              aria-label={st.siteLangLabel}
-              value={studioLang}
-              onChange={(e) => setStudioLang(e.target.value as StudioLangCode)}
-              className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none"
-              style={{ backgroundColor: '#FFFDF9', border: '1px solid #D9C7B0', color: '#182437' }}
-            >
-              {STUDIO_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
       </header>
@@ -504,8 +504,9 @@ export function OrderReviewPage({
               </NasjButton>
             </div>
 
+            {config.plan === 'vip' && previewStage !== 'done' && <EnvelopeScene stage={previewStage} geo={previewGeo} ready onOpen={() => setPreviewStage((stage) => stage === 'sealed' ? 'opening' : stage)} />}
             <div dir={dir} className="flex-1 overflow-y-auto bg-white">
-              <main className="page is-visible">
+              <main className={`page${config.plan !== 'vip' || previewStage === 'done' ? ' is-visible' : ''}`} aria-hidden={config.plan === 'vip' && previewStage !== 'done'} inert={config.plan === 'vip' && previewStage !== 'done'}>
                 <div className="hero-page-wrapper">
                   <InvitationCard />
                 </div>

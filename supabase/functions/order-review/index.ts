@@ -39,7 +39,7 @@ async function sendTelegramReviewAlert(params: {
 }): Promise<{ ok: boolean; messageId?: number; error?: string }> {
   const methodLabel = params.method === "vodafone_cash" ? "محفظة إلكترونية (E-Wallet)" : "إنستاباي (InstaPay)";
   const caption = [
-    "🧾 <b>طلب دفع جديد — نَسج. NASJ</b>",
+    "🧾 <b>طلب دفع جديد — لُقى LUQA</b>",
     "",
     `🆔 <b>رقم الطلب:</b> <code>${escapeHtml(params.orderId)}</code>`,
     `💎 <b>الباقة:</b> ${escapeHtml(params.planLabelAr)} — <b>${params.amountEgp} ج.م</b>`,
@@ -113,6 +113,30 @@ async function sendTelegramReviewAlert(params: {
     return { ok: false, error: msgJson.description || "Telegram API error" };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Telegram network error" };
+  }
+}
+
+async function resolveReceiptUrl(receiptUrl: string, supabaseUrl: string, serviceRoleKey: string): Promise<string> {
+  if (!receiptUrl.startsWith('storage://')) return receiptUrl;
+  const match = receiptUrl.match(/^storage:\/\/([^/]+)\/(.+)$/);
+  if (!match) return '';
+  const [, bucket, path] = match;
+  try {
+    const response = await fetch(`${supabaseUrl}/storage/v1/object/sign/${bucket}`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expiresIn: 3600, paths: [path] }),
+    });
+    if (!response.ok) return '';
+    const data = await response.json() as { signedURLs?: Array<{ signedURL?: string }> };
+    const signed = data.signedURLs?.[0]?.signedURL || '';
+    return signed.startsWith('http') ? signed : `${supabaseUrl}/storage/v1${signed}`;
+  } catch {
+    return '';
   }
 }
 
@@ -193,6 +217,16 @@ Deno.serve(async (req: Request) => {
     receiptUrl?: string;
   };
 
+  const authHeader = req.headers.get("authorization") || "";
+  const accessToken = authHeader.replace(/^Bearer\s+/i, "");
+  if (!accessToken) return jsonResponse({ ok: false, error: "Sign in is required" }, 401);
+  const authRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY") || serviceRoleKey, Authorization: `Bearer ${accessToken}` },
+  });
+  if (!authRes.ok) return jsonResponse({ ok: false, error: "Valid account session is required" }, 401);
+  const authUser = await authRes.json() as { id?: string };
+  if (!authUser.id) return jsonResponse({ ok: false, error: "Invalid account session" }, 401);
+
   try {
     body = await req.json();
   } catch {
@@ -229,6 +263,7 @@ Deno.serve(async (req: Request) => {
     },
     body: JSON.stringify({
       order_id: orderId,
+      owner_id: authUser.id,
       method,
       amount_egp: plan.price,
       plan_id: planId,
@@ -255,6 +290,7 @@ Deno.serve(async (req: Request) => {
   let telegramError: string | undefined;
 
   if (botToken && adminChatId) {
+    const telegramReceiptUrl = await resolveReceiptUrl(receiptUrl, supabaseUrl, serviceRoleKey);
     const tg = await sendTelegramReviewAlert({
       botToken,
       chatId: adminChatId,
@@ -265,7 +301,7 @@ Deno.serve(async (req: Request) => {
       customerName,
       customerContact,
       transactionRef,
-      receiptUrl,
+      receiptUrl: telegramReceiptUrl,
     });
     telegramSent = tg.ok;
     telegramError = tg.error;
@@ -287,11 +323,12 @@ Deno.serve(async (req: Request) => {
   }
 
   return jsonResponse({
-    ok: true,
+    // Do not report success when the admin alert was not delivered.
+    ok: telegramSent,
     orderId,
     status: "pending_review",
     approved: false,
     telegramSent,
-    ...(telegramError ? { note: telegramError } : {}),
+    ...(telegramError ? { error: telegramError, note: telegramError } : {}),
   });
 });

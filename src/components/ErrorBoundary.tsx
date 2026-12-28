@@ -92,7 +92,7 @@ export class ErrorBoundary extends Component<Props, State> {
             حدث تحديث سريع في الصفحة
           </h1>
           <p style={{ fontSize: 13.5, lineHeight: 1.7, marginBottom: 22, color: '#5A6475' }}>
-            اضغط على الزر بالأسفل لإعادة تحميل نَسج بأحدث نسخة فورًا.
+            اضغط على الزر بالأسفل لإعادة تحميل لُقى بأحدث نسخة فورًا.
           </p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button

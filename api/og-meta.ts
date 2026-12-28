@@ -2,10 +2,10 @@ export default async function handler(req: any, res: any) {
   const slug = String(req.query?.slug || '').trim().replace(/[^a-z0-9-]/gi, '').toLowerCase();
   const host = req.headers?.['x-forwarded-host'] || req.headers?.host || '';
   const proto = req.headers?.['x-forwarded-proto'] || 'https';
-  const baseUrl = (process.env.PUBLIC_SITE_URL || (host ? `${proto}://${host}` : 'https://nasj-seven.vercel.app')).replace(/\/+$/, '');
+  const baseUrl = (process.env.PUBLIC_SITE_URL || (host ? `${proto}://${host}` : 'https://luqa.vercel.app')).replace(/\/+$/, '');
 
-  let title = 'نَسج. NASJ — دعوة إلكترونية خاصة';
-  let description = 'اضغط لفتح دعوتك الإلكترونية المصمّمة عبر نَسج.';
+  let title = 'لُقى — دعوة إلكترونية خاصة';
+  let description = 'اضغط لفتح دعوتك الإلكترونية المصمّمة عبر لُقى.';
   let image = `${baseUrl}/og-image.jpg`;
 
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
@@ -17,13 +17,13 @@ export default async function handler(req: any, res: any) {
       if (!supabaseKey.startsWith('sb_publishable_')) {
         headers.Authorization = `Bearer ${supabaseKey}`;
       }
-      const apiRes = await fetch(
-        `${supabaseUrl}/rest/v1/invitations?slug=eq.${encodeURIComponent(slug)}&select=config&limit=1`,
-        { headers },
-      );
+      const apiRes = await fetch(`${supabaseUrl}/rest/v1/rpc/get_public_invitation`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_slug: slug }),
+      });
       if (apiRes.ok) {
-        const rows = (await apiRes.json()) as Array<{ config?: any }>;
-        const cfg = rows?.[0]?.config;
+        const cfg = (await apiRes.json()) as any;
         if (cfg) {
           const primaryLang = cfg.languages?.[0]?.code || 'ar';
           const g = cfg.groom?.[primaryLang] || cfg.groom?.ar || cfg.groom?.en || '';

@@ -33,7 +33,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Venue' },
     guidelines: { aria: 'Moments together' },
     gratitude: { aria: 'With love and gratitude' },
-    footer: { share: 'Share Invitation', copied: 'Link Copied', credits: 'Crafted with love · نَسج. NASJ', inquiryCta: 'Create Yours' },
+    footer: { share: 'Share Invitation', copied: 'Link Copied', credits: 'Crafted with love · LUQA', inquiryCta: 'Create Yours' },
     music: { play: 'Play background music', mute: 'Mute background music' },
   },
   ar: {
@@ -44,7 +44,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'القاعة' },
     guidelines: { aria: 'لحظات تجمعنا' },
     gratitude: { aria: 'مع خالص الحب والامتنان' },
-    footer: { share: 'مشاركة الدعوة', copied: 'تم نسخ الرابط', credits: 'صُمم بكل حب · نَسج. NASJ', inquiryCta: 'صمّم دعوتك' },
+    footer: { share: 'مشاركة الدعوة', copied: 'تم نسخ الرابط', credits: 'صُمم بكل حب · لُقى', inquiryCta: 'صمّم دعوتك' },
     music: { play: 'تشغيل الموسيقى', mute: 'كتم الموسيقى' },
   },
   fr: {
@@ -55,7 +55,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Lieu' },
     guidelines: { aria: 'Moments' },
     gratitude: { aria: 'Avec amour' },
-    footer: { share: 'Partager l’invitation', copied: 'Lien copié', credits: 'Créé avec amour · نَسج. NASJ', inquiryCta: 'Créez votre invitation' },
+    footer: { share: 'Partager l’invitation', copied: 'Lien copié', credits: 'Créé avec amour · LUQA', inquiryCta: 'Créez votre invitation' },
     music: { play: 'Jouer la musique', mute: 'Couper le son' },
   },
   de: {
@@ -66,7 +66,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Ort' },
     guidelines: { aria: 'Highlights' },
     gratitude: { aria: 'Mit Liebe' },
-    footer: { share: 'Einladung teilen', copied: 'Link kopiert', credits: 'Mit Liebe gestaltet · نَسج. NASJ', inquiryCta: 'Eigene Einladung gestalten' },
+    footer: { share: 'Einladung teilen', copied: 'Link kopiert', credits: 'Mit Liebe gestaltet · LUQA', inquiryCta: 'Eigene Einladung gestalten' },
     music: { play: 'Musik abspielen', mute: 'Stummschalten' },
   },
   es: {
@@ -77,7 +77,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Lugar' },
     guidelines: { aria: 'Momentos' },
     gratitude: { aria: 'Con amor' },
-    footer: { share: 'Compartir invitación', copied: 'Enlace copiado', credits: 'Creado con amor · نَسج. NASJ', inquiryCta: 'Diseña tu invitación' },
+    footer: { share: 'Compartir invitación', copied: 'Enlace copiado', credits: 'Creado con amor · LUQA', inquiryCta: 'Diseña tu invitación' },
     music: { play: 'Reproducir música', mute: 'Silenciar' },
   },
   tr: {
@@ -88,7 +88,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Mekan' },
     guidelines: { aria: 'Anlar' },
     gratitude: { aria: 'Sevgiyle' },
-    footer: { share: 'Davetiyeyi Paylaş', copied: 'Bağlantı kopyalandı', credits: 'Sevgiyle tasarlandı · نَسج. NASJ', inquiryCta: 'Kendi Davetiyeni Tasarla' },
+    footer: { share: 'Davetiyeyi Paylaş', copied: 'Bağlantı kopyalandı', credits: 'Sevgiyle tasarlandı · LUQA', inquiryCta: 'Kendi Davetiyeni Tasarla' },
     music: { play: 'Müziği çal', mute: 'Sessize al' },
   },
   it: {
@@ -99,7 +99,7 @@ const CHROME_DICTS: Record<string, Omit<Dict, 'docTitle' | 'toggle' | 'openAria'
     venue: { aria: 'Luogo' },
     guidelines: { aria: 'Momenti' },
     gratitude: { aria: 'Con amore' },
-    footer: { share: 'Condividi invito', copied: 'Link copiato', credits: 'Creato con amore · نَسج. NASJ', inquiryCta: 'Crea il tuo invito' },
+    footer: { share: 'Condividi invito', copied: 'Link copiato', credits: 'Creato con amore · LUQA', inquiryCta: 'Crea il tuo invito' },
     music: { play: 'Riproduci musica', mute: 'Disattiva audio' },
   },
 };
@@ -123,7 +123,10 @@ const LangContext = createContext<LangValue | null>(null);
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const { config, isGuestView } = useLiveConfig();
-  const languages = config.languages.length > 0 ? config.languages : [{ code: 'en', name: 'English', shortLabel: 'EN', dir: 'ltr' as const }];
+  const languages = [
+    config.languages.find((language) => language.code === 'ar') ??
+      { code: 'ar', name: 'العربية', shortLabel: 'ع', dir: 'rtl' as const },
+  ];
 
   const [lang, setLang] = useState<Lang>(() => {
     try {

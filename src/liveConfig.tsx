@@ -1134,7 +1134,7 @@ export function LiveConfigProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const activeImg = isGuestView
       ? config.ogImageUrl || config.portraitUrl || getOccasionCoverImage(config.occasion)
-      : 'https://nasj-seven.vercel.app/og-image.jpg?v=5';
+      : 'https://luqa.vercel.app/og-image.jpg?v=4';
     const setMeta = (selector: string, val: string) => {
       const el = document.querySelector(selector);
       if (el) el.setAttribute('content', val);
@@ -1147,7 +1147,7 @@ export function LiveConfigProvider({ children }: { children: ReactNode }) {
     if (isGuestView) {
       setDocumentFavicon(buildInvitationFaviconDataUrl(config));
     } else {
-      setDocumentFavicon('/favicon.png?v=6');
+      setDocumentFavicon('/favicon.png?v=9');
     }
   }, [
     isGuestView,

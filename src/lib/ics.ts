@@ -11,11 +11,11 @@ export function downloadIcsEvent(opts: {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    'PRODID:-//NASJ//Digital Invitation//EN',
+    'PRODID:-//LUQA//Digital Invitation//EN',
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${Date.now()}@nasj.app`,
+    `UID:${Date.now()}@luqa.vercel.app`,
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
@@ -30,7 +30,7 @@ export function downloadIcsEvent(opts: {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = opts.filename || "nasj-invitation.ics";
+  a.download = opts.filename || "luqa-invitation.ics";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

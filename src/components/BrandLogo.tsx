@@ -8,10 +8,10 @@ interface BrandLogoProps {
 }
 
 /**
- * Official NASJ (نَسج.) Classic Editorial Brand Lockup:
- * - Arabic "نَسج" set in authentic Aref Ruqaa calligraphy
+ * Official لُقا Classic Editorial Brand Lockup:
+ * - Arabic "لُقا" set in authentic Aref Ruqaa calligraphy
  * - Signature burnt-orange dot (#C45116 / #F28C45) right after the Arabic word
- * - Hairline beige rule (#D9C7B0) + tracked editorial serif "NASJ"
+ * - Hairline beige rule (#D9C7B0)
  */
 export function BrandLogo({
   size = 'md',
@@ -23,7 +23,6 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const isLight = tone === 'light';
   const inkColor = isLight ? '#F8F4EC' : '#182437';
-  const dividerColor = isLight ? 'rgba(217, 199, 176, 0.45)' : '#D9C7B0';
   const subColor = isLight ? 'rgba(248, 244, 236, 0.78)' : '#5A6475';
 
   const arSize =
@@ -40,15 +39,6 @@ export function BrandLogo({
         ? 'w-1.5 h-1.5 mb-1'
         : 'w-2 h-2 mb-1';
 
-  const enSize =
-    size === 'lg'
-      ? 'text-[15px] tracking-[0.34em]'
-      : size === 'sm'
-        ? 'text-[10.5px] tracking-[0.28em]'
-        : 'text-[12.5px] tracking-[0.32em]';
-
-  const barHeight = size === 'lg' ? 'h-7' : size === 'sm' ? 'h-4' : 'h-5';
-
   const lockup = (
     <div className="inline-flex flex-col">
       <div className="inline-flex items-center gap-2.5 select-none" dir="rtl">
@@ -63,7 +53,7 @@ export function BrandLogo({
               letterSpacing: 0,
             }}
           >
-            نَسج
+            لُقى
           </span>
           <span
             aria-hidden="true"
@@ -75,25 +65,6 @@ export function BrandLogo({
           />
         </span>
 
-        {/* Classic Editorial Hairline Divider */}
-        <span
-          aria-hidden="true"
-          className={`w-[1px] ${barHeight} shrink-0`}
-          style={{ backgroundColor: dividerColor }}
-        />
-
-        {/* Latin Classic Editorial Serif Wordmark */}
-        <span
-          dir="ltr"
-          lang="en"
-          className={`${enSize} font-semibold uppercase leading-none`}
-          style={{
-            fontFamily: "'Cinzel', 'Cormorant Garamond', Georgia, serif",
-            color: inkColor,
-          }}
-        >
-          NASJ
-        </span>
       </div>
 
       {showTagline && tagline && (
@@ -110,7 +81,7 @@ export function BrandLogo({
         type="button"
         onClick={onClick}
         title={title}
-        aria-label={title || 'NASJ Home'}
+        aria-label={title || 'الرئيسية'}
         className="nasj-logo-btn inline-flex items-center text-start bg-transparent border-0 p-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45116]/40 rounded-lg"
       >
         {lockup}
